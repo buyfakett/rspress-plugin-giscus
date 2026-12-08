@@ -2,6 +2,16 @@ import { useSyncExternalStore } from 'react';
 import Giscus, { GiscusProps } from '@giscus/react';
 import { getLightTheme } from './lightTheme';
 
+function getGiscusLang(lang?: string): string {
+    const normalized = lang?.toLowerCase().replace(/_/g, '-') || '';
+
+    if (/^zh-(tw|hk|mo|hant)(-|$)/.test(normalized)) {
+        return 'zh-TW';
+    }
+
+    return normalized.startsWith('en') ? 'en' : 'zh-CN';
+}
+
 function getThemeFromDOM(): boolean {
     if (typeof document === 'undefined') return false;
     const root = document.documentElement;
@@ -23,6 +33,8 @@ function subscribeToTheme(callback: () => void): () => void {
 }
 
 export default function GiscusWidget(props: GiscusProps) {
+    const { useLang } = require('@rspress/core/runtime') as typeof import('@rspress/core/runtime');
+    const siteLang = getGiscusLang(useLang());
     const siteTheme = useSyncExternalStore(
         subscribeToTheme,
         () => getThemeFromDOM() ? 'noborder_dark' : getLightTheme(props.host),
@@ -37,7 +49,7 @@ export default function GiscusWidget(props: GiscusProps) {
         reactionsEnabled: '1',
         emitMetadata: '0',
         inputPosition: 'bottom',
-        lang: 'zh-CN',
+        lang: siteLang,
         loading: 'eager',
     };
 
